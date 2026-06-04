@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  牡丹鹦鹉自动语音训练系统 - macOS launchd 开机自启动
+
+  安装:
+    cp ~/littlebird/lovebird-trainer/com.lovebird.trainer.plist ~/Library/LaunchAgents/
+    launchctl load ~/Library/LaunchAgents/com.lovebird.trainer.plist
+
+  卸载:
+    launchctl unload ~/Library/LaunchAgents/com.lovebird.trainer.plist
+    rm ~/Library/LaunchAgents/com.lovebird.trainer.plist
+
+  手动启停:
+    launchctl start com.lovebird.trainer
+    launchctl stop com.lovebird.trainer
+
+  查看状态:
+    launchctl list | grep lovebird
+    tail -f ~/Library/Logs/lovebird-startup.log
+    tail -f ~/Library/Logs/lovebird-backend.log
+    tail -f ~/Library/Logs/lovebird-frontend.log
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.lovebird.trainer</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>/Users/noah/littlebird/lovebird-trainer/startup.sh</string>
+  </array>
+
+  <key>WorkingDirectory</key>
+  <string>/Users/noah/littlebird/lovebird-trainer</string>
+
+  <!-- 北京时间 -->
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>TZ</key>
+    <string>Asia/Shanghai</string>
+    <key>NODE_ENV</key>
+    <string>production</string>
+    <key>SERVER_PORT</key>
+    <string>3000</string>
+    <key>DB_PATH</key>
+    <string>/Users/noah/littlebird/lovebird-trainer/backend/data/lovebird.db</string>
+    <key>TTS_PROVIDER</key>
+    <string>edge</string>
+    <key>AUDIO_CACHE_DIR</key>
+    <string>/Users/noah/littlebird/lovebird-trainer/audio-cache</string>
+    <key>LOG_LEVEL</key>
+    <string>info</string>
+  </dict>
+
+  <!-- 开机自动启动 -->
+  <key>RunAtLoad</key>
+  <true/>
+
+  <!-- 崩溃/退出后自动重启 -->
+  <key>KeepAlive</key>
+  <dict>
+    <key>SuccessfulExit</key>
+    <false/>
+    <key>Crashed</key>
+    <true/>
+  </dict>
+
+  <!-- 启动间隔（秒），防止频繁重启 -->
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+
+  <!-- 标准输出日志 -->
+  <key>StandardOutPath</key>
+  <string>/Users/noah/Library/Logs/lovebird-launchd-stdout.log</string>
+
+  <!-- 错误输出日志 -->
+  <key>StandardErrorPath</key>
+  <string>/Users/noah/Library/Logs/lovebird-launchd-stderr.log</string>
+
+  <!-- 进程类型 -->
+  <key>ProcessType</key>
+  <string>Standard</string>
+</dict>
+</plist>

@@ -1,0 +1,60 @@
+version: '3.8'
+
+services:
+  lovebird-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: backend
+    container_name: lovebird-backend
+    restart: unless-stopped
+    ports:
+      - "${SERVER_PORT:-3000}:3000"
+    volumes:
+      # 音频缓存持久化
+      - ./audio-cache:/app/audio-cache
+      # 数据库持久化
+      - ./data:/app/data
+    environment:
+      - NODE_ENV=production
+      - SERVER_PORT=3000
+      - TTS_PROVIDER=${TTS_PROVIDER:-edge}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - OPENAI_TTS_VOICE=${OPENAI_TTS_VOICE:-alloy}
+      - OPENAI_TTS_MODEL=${OPENAI_TTS_MODEL:-tts-1}
+      - EDGE_TTS_VOICE=${EDGE_TTS_VOICE:-zh-CN-XiaoxiaoNeural}
+      - EDGE_TTS_RATE=${EDGE_TTS_RATE:-+20%}
+      - EDGE_TTS_PITCH=${EDGE_TTS_PITCH:-+30Hz}
+      - AUDIO_CACHE_DIR=/app/audio-cache
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - LOG_RETENTION_DAYS=${LOG_RETENTION_DAYS:-30}
+      - DEFAULT_REPEAT_COUNT=${DEFAULT_REPEAT_COUNT:-5}
+      - DEFAULT_INTERVAL_SECONDS=${DEFAULT_INTERVAL_SECONDS:-8}
+      - DEFAULT_REST_MINUTES=${DEFAULT_REST_MINUTES:-30}
+      - DEFAULT_TRAINING_DURATION_MINUTES=${DEFAULT_TRAINING_DURATION_MINUTES:-180}
+      - AI_ENABLED=${AI_ENABLED:-false}
+      - WHISPER_MODEL=${WHISPER_MODEL:-base}
+    networks:
+      - lovebird-network
+
+  lovebird-frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: frontend
+    container_name: lovebird-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-3100}:3001"
+    environment:
+      - NODE_ENV=production
+      # API_PROXY_TARGET 用于 Next.js 服务端 Rewrite 代理后端地址
+      - API_PROXY_TARGET=http://lovebird-backend:3000
+    depends_on:
+      - lovebird-backend
+    networks:
+      - lovebird-network
+
+networks:
+  lovebird-network:
+    driver: bridge
